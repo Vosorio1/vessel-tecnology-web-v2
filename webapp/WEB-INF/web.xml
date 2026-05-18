@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee 
+         http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
+         version="4.0">
+
+    <display-name>Vessel Tecnology SAS - Sistema Integrado</display-name>
+    <description>Sistema de Gestion: Inventario, Contabilidad y Operaciones Navales</description>
+
+    <session-config>
+        <session-timeout>30</session-timeout>
+    </session-config>
+
+    <welcome-file-list>
+        <welcome-file>index.html</welcome-file>
+        <welcome-file>login.html</welcome-file>
+    </welcome-file-list>
+
+    <!-- AuthServlet - Login y Autenticacion -->
+    <servlet>
+        <servlet-name>AuthServlet</servlet-name>
+        <servlet-class>controller.AuthServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AuthServlet</servlet-name>
+        <url-pattern>/api/auth/*</url-pattern>
+    </servlet-mapping>
+
+    <!-- DashboardServlet - Panel Consolidado -->
+    <servlet>
+        <servlet-name>DashboardServlet</servlet-name>
+        <servlet-class>controller.DashboardServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>DashboardServlet</servlet-name>
+        <url-pattern>/api/dashboard</url-pattern>
+    </servlet-mapping>
+
+    <!-- InventarioServlet - CRUD Inventario -->
+    <servlet>
+        <servlet-name>InventarioServlet</servlet-name>
+        <servlet-class>controller.InventarioServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>InventarioServlet</servlet-name>
+        <url-pattern>/api/inventario/*</url-pattern>
+    </servlet-mapping>
+
+    <!-- ContabilidadServlet - Transacciones -->
+    <servlet>
+        <servlet-name>ContabilidadServlet</servlet-name>
+        <servlet-class>controller.ContabilidadServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ContabilidadServlet</servlet-name>
+        <url-pattern>/api/contabilidad/*</url-pattern>
+    </servlet-mapping>
+
+    <!-- OperacionesServlet - Operaciones Navales -->
+    <servlet>
+        <servlet-name>OperacionesServlet</servlet-name>
+        <servlet-class>controller.OperacionesServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>OperacionesServlet</servlet-name>
+        <url-pattern>/api/operaciones/*</url-pattern>
+    </servlet-mapping>
+
+</web-app>

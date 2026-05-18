@@ -1,0 +1,178 @@
+{
+    "info": {
+        "name": "Vessel Tecnology SAS - API Collection",
+        "description": "Testing de APIs - Evidencias AA5-EV02 y AA5-EV04",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "EV01 - Autenticacion",
+            "item": [
+                {
+                    "name": "Login - Exito",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Content-Type", "value": "application/json"}],
+                        "url": "http://localhost:8080/vessel-tecnology-web/api/auth/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"username\": \"admin\", \"password\": \"admin123\"}"
+                        }
+                    }
+                },
+                {
+                    "name": "Login - Error (usuario no existe)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Content-Type", "value": "application/json"}],
+                        "url": "http://localhost:8080/vessel-tecnology-web/api/auth/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"username\": \"usuario_falso\", \"password\": \"123456\"}"
+                        }
+                    }
+                },
+                {
+                    "name": "Login - Error (password incorrecta)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Content-Type", "value": "application/json"}],
+                        "url": "http://localhost:8080/vessel-tecnology-web/api/auth/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"username\": \"admin\", \"password\": \"wrongpass\"}"
+                        }
+                    }
+                },
+                {
+                    "name": "Register - Nuevo Usuario",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Content-Type", "value": "application/json"}],
+                        "url": "http://localhost:8080/vessel-tecnology-web/api/auth/register",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"username\": \"nuevo_user\", \"password\": \"password123\", \"email\": \"nuevo@vessel.com\", \"nombreCompleto\": \"Usuario Nuevo\", \"rol\": \"operario\"}"
+                        }
+                    }
+                },
+                {
+                    "name": "Verify Session",
+                    "request": {
+                        "method": "GET",
+                        "url": "http://localhost:8080/vessel-tecnology-web/api/auth/verify"
+                    }
+                },
+                {
+                    "name": "Logout",
+                    "request": {
+                        "method": "GET",
+                        "url": "http://localhost:8080/vessel-tecnology-web/api/auth/logout"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "EV03/EV04 - APIs Proyecto",
+            "item": [
+                {
+                    "name": "Dashboard - Resumen Consolidado",
+                    "request": {
+                        "method": "GET",
+                        "url": "http://localhost:8080/vessel-tecnology-web/api/dashboard"
+                    }
+                },
+                {
+                    "name": "Inventario - Listar Todos",
+                    "request": {
+                        "method": "GET",
+                        "url": "http://localhost:8080/vessel-tecnology-web/api/inventario"
+                    }
+                },
+                {
+                    "name": "Inventario - Buscar por ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "http://localhost:8080/vessel-tecnology-web/api/inventario/1"
+                    }
+                },
+                {
+                    "name": "Inventario - Crear Producto",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Content-Type", "value": "application/json"}],
+                        "url": "http://localhost:8080/vessel-tecnology-web/api/inventario",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"codigoProducto\": \"VT-005\", \"nombre\": \"Filtro de aceite\", \"descripcion\": \"Filtro para motor diesel\", \"categoria\": \"repuestos\", \"cantidadStock\": 50, \"cantidadMinima\": 10, \"precioUnitario\": 45000, \"ubicacionAlmacen\": \"Estante D2\", \"proveedor\": \"FilterCorp\", \"fechaIngreso\": \"2024-04-15\"}"
+                        }
+                    }
+                },
+                {
+                    "name": "Inventario - Actualizar Producto",
+                    "request": {
+                        "method": "PUT",
+                        "header": [{"key": "Content-Type", "value": "application/json"}],
+                        "url": "http://localhost:8080/vessel-tecnology-web/api/inventario/1",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"nombre\": \"Valvula de presion 3\", \"cantidadStock\": 60, \"precioUnitario\": 135000}"
+                        }
+                    }
+                },
+                {
+                    "name": "Inventario - Eliminar Producto",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "http://localhost:8080/vessel-tecnology-web/api/inventario/5"
+                    }
+                },
+                {
+                    "name": "Contabilidad - Listar Transacciones",
+                    "request": {
+                        "method": "GET",
+                        "url": "http://localhost:8080/vessel-tecnology-web/api/contabilidad"
+                    }
+                },
+                {
+                    "name": "Contabilidad - Resumen Financiero",
+                    "request": {
+                        "method": "GET",
+                        "url": "http://localhost:8080/vessel-tecnology-web/api/contabilidad/resumen"
+                    }
+                },
+                {
+                    "name": "Contabilidad - Crear Transaccion",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Content-Type", "value": "application/json"}],
+                        "url": "http://localhost:8080/vessel-tecnology-web/api/contabilidad",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"tipoTransaccion\": \"ingreso\", \"concepto\": \"Mantenimiento preventivo\", \"monto\": 2500000, \"categoria\": \"servicios\", \"fechaTransaccion\": \"2024-04-20\", \"referencia\": \"FAC-003\", \"metodoPago\": \"transferencia\", \"responsable\": \"Juan Perez\", \"observaciones\": \"Servicio completo\"}"
+                        }
+                    }
+                },
+                {
+                    "name": "Operaciones - Listar",
+                    "request": {
+                        "method": "GET",
+                        "url": "http://localhost:8080/vessel-tecnology-web/api/operaciones"
+                    }
+                },
+                {
+                    "name": "Operaciones - Crear Operacion",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Content-Type", "value": "application/json"}],
+                        "url": "http://localhost:8080/vessel-tecnology-web/api/operaciones",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"codigoOperacion\": \"OP-2024-004\", \"tipoOperacion\": \"inspeccion\", \"nombreEmbarcacion\": \"Barco Norte\", \"cliente\": \"Transportes Marinos\", \"descripcion\": \"Inspeccion anual casco\", \"fechaInicio\": \"2024-04-25\", \"fechaFinEstimada\": \"2024-04-28\", \"estado\": \"planificada\", \"prioridad\": \"alta\", \"responsable\": \"Luis Garcia\", \"costoEstimado\": 1800000, \"ubicacion\": \"Dique Seco\"}"
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

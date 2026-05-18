@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario - Vessel Technology SAS</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <span class="icon">&#9875;</span>
+            <span>Vessel Technology SAS</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="inventario.html" class="active">Inventario</a></li>
+            <li><a href="contabilidad.html">Contabilidad</a></li>
+            <li><a href="operaciones.html">Operaciones</a></li>
+            <li><a href="#" onclick="logout()">Salir</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-container">
+        <h1>Modulo de Inventario</h1>
+        <p class="subtitle">Gestion de productos, repuestos y equipos navales</p>
+
+        <div class="actions-bar">
+            <button class="btn-primary" onclick="showAddForm()">+ Nuevo Producto</button>
+            <input type="text" id="searchInput" placeholder="Buscar producto..." onkeyup="searchProducts()">
+        </div>
+
+        <div id="addForm" class="form-panel" style="display:none;">
+            <h3>Agregar Producto</h3>
+            <form id="productForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Codigo</label>
+                        <input type="text" id="codigo" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre</label>
+                        <input type="text" id="nombre" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Descripcion</label>
+                    <textarea id="descripcion"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Categoria</label>
+                        <select id="categoria">
+                            <option value="repuestos">Repuestos</option>
+                            <option value="equipos">Equipos</option>
+                            <option value="consumibles">Consumibles</option>
+                            <option value="herramientas">Herramientas</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Cantidad Stock</label>
+                        <input type="number" id="cantidad" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Precio Unitario (COP)</label>
+                        <input type="number" id="precio" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Ubicacion Almacen</label>
+                        <input type="text" id="ubicacion">
+                    </div>
+                    <div class="form-group">
+                        <label>Proveedor</label>
+                        <input type="text" id="proveedor">
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha Ingreso</label>
+                        <input type="date" id="fechaIngreso" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Guardar Producto</button>
+                <button type="button" class="btn-secondary" onclick="hideAddForm()">Cancelar</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <table id="inventarioTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Codigo</th>
+                        <th>Nombre</th>
+                        <th>Categoria</th>
+                        <th>Stock</th>
+                        <th>Precio</th>
+                        <th>Ubicacion</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/vessel-tecnology-web/api/inventario';
+
+        async function loadInventario() {
+            try {
+                const res = await fetch(API_URL);
+                const data = await res.json();
+                if (data.success) renderTable(data.data);
+            } catch (e) { console.error(e); }
+        }
+
+        function renderTable(productos) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = productos.map(p => `
+                <tr>
+                    <td>${p.id}</td>
+                    <td>${p.codigoProducto}</td>
+                    <td>${p.nombre}</td>
+                    <td>${p.categoria}</td>
+                    <td>${p.cantidadStock}</td>
+                    <td>$${p.precioUnitario.toLocaleString()}</td>
+                    <td>${p.ubicacionAlmacen || '-'}</td>
+                    <td><span class="badge ${p.estado}">${p.estado}</span></td>
+                    <td>
+                        <button class="btn-small" onclick="editProduct(${p.id})">Editar</button>
+                        <button class="btn-small btn-danger" onclick="deleteProduct(${p.id})">Eliminar</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function showAddForm() { document.getElementById('addForm').style.display = 'block'; }
+        function hideAddForm() { document.getElementById('addForm').style.display = 'none'; }
+
+        document.getElementById('productForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const producto = {
+                codigoProducto: document.getElementById('codigo').value,
+                nombre: document.getElementById('nombre').value,
+                descripcion: document.getElementById('descripcion').value,
+                categoria: document.getElementById('categoria').value,
+                cantidadStock: parseInt(document.getElementById('cantidad').value),
+                cantidadMinima: 10,
+                precioUnitario: parseFloat(document.getElementById('precio').value),
+                ubicacionAlmacen: document.getElementById('ubicacion').value,
+                proveedor: document.getElementById('proveedor').value,
+                fechaIngreso: document.getElementById('fechaIngreso').value
+            };
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(producto)
+                });
+                const data = await res.json();
+                if (data.success) { hideAddForm(); loadInventario(); }
+                else alert(data.error || 'Error');
+            } catch (e) { alert('Error de conexion'); }
+        });
+
+        async function deleteProduct(id) {
+            if (!confirm('Eliminar producto?')) return;
+            try {
+                const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (data.success) loadInventario();
+            } catch (e) { alert('Error'); }
+        }
+
+        function searchProducts() {
+            const term = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#tableBody tr');
+            rows.forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(term) ? '' : 'none';
+            });
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            fetch('/vessel-tecnology-web/api/auth/logout');
+            window.location.href = 'index.html';
+        }
+
+        if (!localStorage.getItem('user')) window.location.href = 'login.html';
+        loadInventario();
+    </script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operaciones - Vessel Technology SAS</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <span class="icon">&#9875;</span>
+            <span>Vessel Technology SAS</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="inventario.html">Inventario</a></li>
+            <li><a href="contabilidad.html">Contabilidad</a></li>
+            <li><a href="operaciones.html" class="active">Operaciones</a></li>
+            <li><a href="#" onclick="logout()">Salir</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-container">
+        <h1>Modulo de Operaciones</h1>
+        <p class="subtitle">Mantenimiento, reparacion e instalaciones navales</p>
+
+        <div class="actions-bar">
+            <button class="btn-primary" onclick="showAddForm()">+ Nueva Operacion</button>
+        </div>
+
+        <div id="addForm" class="form-panel" style="display:none;">
+            <h3>Programar Operacion</h3>
+            <form id="opForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Codigo Operacion</label>
+                        <input type="text" id="codOp" placeholder="OP-2024-XXX" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo</label>
+                        <select id="tipoOp">
+                            <option value="mantenimiento">Mantenimiento</option>
+                            <option value="reparacion">Reparacion</option>
+                            <option value="instalacion">Instalacion</option>
+                            <option value="inspeccion">Inspeccion</option>
+                            <option value="fabricacion">Fabricacion</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Embarcacion</label>
+                        <input type="text" id="embarcacion" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Cliente</label>
+                        <input type="text" id="cliente" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Descripcion</label>
+                    <textarea id="descOp" required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Fecha Inicio</label>
+                        <input type="date" id="fechaInicio" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha Fin Estimada</label>
+                        <input type="date" id="fechaFin">
+                    </div>
+                    <div class="form-group">
+                        <label>Prioridad</label>
+                        <select id="prioridad">
+                            <option value="baja">Baja</option>
+                            <option value="media">Media</option>
+                            <option value="alta">Alta</option>
+                            <option value="urgente">Urgente</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Responsable</label>
+                        <input type="text" id="responsableOp">
+                    </div>
+                    <div class="form-group">
+                        <label>Costo Estimado (COP)</label>
+                        <input type="number" id="costoEst">
+                    </div>
+                    <div class="form-group">
+                        <label>Ubicacion</label>
+                        <input type="text" id="ubicacionOp">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Programar</button>
+                <button type="button" class="btn-secondary" onclick="hideAddForm()">Cancelar</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <table id="opTable">
+                <thead>
+                    <tr>
+                        <th>Codigo</th>
+                        <th>Tipo</th>
+                        <th>Embarcacion</th>
+                        <th>Cliente</th>
+                        <th>Estado</th>
+                        <th>Prioridad</th>
+                        <th>Fecha Inicio</th>
+                        <th>Costo Est.</th>
+                        <th>Ubicacion</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/vessel-tecnology-web/api/operaciones';
+
+        async function loadData() {
+            try {
+                const res = await fetch(API_URL);
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('tableBody').innerHTML = data.data.map(o => `
+                        <tr>
+                            <td>${o.codigoOperacion}</td>
+                            <td>${o.tipoOperacion}</td>
+                            <td>${o.nombreEmbarcacion}</td>
+                            <td>${o.cliente}</td>
+                            <td><span class="badge ${o.estado}">${o.estado}</span></td>
+                            <td><span class="badge priority-${o.prioridad}">${o.prioridad}</span></td>
+                            <td>${o.fechaInicio}</td>
+                            <td>$${o.costoEstimado ? o.costoEstimado.toLocaleString() : '0'}</td>
+                            <td>${o.ubicacion || '-'}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function showAddForm() { document.getElementById('addForm').style.display = 'block'; }
+        function hideAddForm() { document.getElementById('addForm').style.display = 'none'; }
+
+        document.getElementById('opForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const op = {
+                codigoOperacion: document.getElementById('codOp').value,
+                tipoOperacion: document.getElementById('tipoOp').value,
+                nombreEmbarcacion: document.getElementById('embarcacion').value,
+                cliente: document.getElementById('cliente').value,
+                descripcion: document.getElementById('descOp').value,
+                fechaInicio: document.getElementById('fechaInicio').value,
+                fechaFinEstimada: document.getElementById('fechaFin').value,
+                estado: 'planificada',
+                prioridad: document.getElementById('prioridad').value,
+                responsable: document.getElementById('responsableOp').value,
+                costoEstimado: parseFloat(document.getElementById('costoEst').value) || 0,
+                ubicacion: document.getElementById('ubicacionOp').value
+            };
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(op)
+                });
+                const data = await res.json();
+                if (data.success) { hideAddForm(); loadData(); }
+                else alert(data.error || 'Error');
+            } catch (e) { alert('Error de conexion'); }
+        });
+
+        function logout() {
+            localStorage.removeItem('user');
+            fetch('/vessel-tecnology-web/api/auth/logout');
+            window.location.href = 'index.html';
+        }
+
+        if (!localStorage.getItem('user')) window.location.href = 'login.html';
+        loadData();
+    </script>
+</body>
+</html>

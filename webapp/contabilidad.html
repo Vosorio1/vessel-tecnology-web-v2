@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contabilidad - Vessel Technology SAS</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <span class="icon">&#9875;</span>
+            <span>Vessel Technology SAS</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="inventario.html">Inventario</a></li>
+            <li><a href="contabilidad.html" class="active">Contabilidad</a></li>
+            <li><a href="operaciones.html">Operaciones</a></li>
+            <li><a href="#" onclick="logout()">Salir</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-container">
+        <h1>Modulo de Contabilidad</h1>
+        <p class="subtitle">Control financiero y gestion de transacciones</p>
+
+        <div class="summary-cards">
+            <div class="summary-card income">
+                <h4>Total Ingresos</h4>
+                <div id="sumIngresos">$0</div>
+            </div>
+            <div class="summary-card expense">
+                <h4>Total Egresos</h4>
+                <div id="sumEgresos">$0</div>
+            </div>
+            <div class="summary-card balance">
+                <h4>Balance</h4>
+                <div id="sumBalance">$0</div>
+            </div>
+        </div>
+
+        <div class="actions-bar">
+            <button class="btn-primary" onclick="showAddForm()">+ Nueva Transaccion</button>
+        </div>
+
+        <div id="addForm" class="form-panel" style="display:none;">
+            <h3>Registrar Transaccion</h3>
+            <form id="transForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tipo</label>
+                        <select id="tipo">
+                            <option value="ingreso">Ingreso</option>
+                            <option value="egreso">Egreso</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Categoria</label>
+                        <select id="catTrans">
+                            <option value="ventas">Ventas</option>
+                            <option value="compras">Compras</option>
+                            <option value="nomina">Nomina</option>
+                            <option value="servicios">Servicios</option>
+                            <option value="mantenimiento">Mantenimiento</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Concepto</label>
+                    <input type="text" id="concepto" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Monto (COP)</label>
+                        <input type="number" id="monto" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha</label>
+                        <input type="date" id="fechaTrans" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Referencia</label>
+                        <input type="text" id="referencia">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Metodo de Pago</label>
+                        <select id="metodoPago">
+                            <option value="transferencia">Transferencia</option>
+                            <option value="efectivo">Efectivo</option>
+                            <option value="cheque">Cheque</option>
+                            <option value="credito">Credito</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Responsable</label>
+                        <input type="text" id="responsable">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Guardar</button>
+                <button type="button" class="btn-secondary" onclick="hideAddForm()">Cancelar</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <table id="contaTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Tipo</th>
+                        <th>Concepto</th>
+                        <th>Monto</th>
+                        <th>Categoria</th>
+                        <th>Fecha</th>
+                        <th>Referencia</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/vessel-tecnology-web/api/contabilidad';
+
+        async function loadData() {
+            try {
+                // Resumen
+                const resSum = await fetch(API_URL + '/resumen');
+                const sumData = await resSum.json();
+                if (sumData.success) {
+                    document.getElementById('sumIngresos').textContent = '$' + sumData.data.totalIngresos.toLocaleString();
+                    document.getElementById('sumEgresos').textContent = '$' + sumData.data.totalEgresos.toLocaleString();
+                    document.getElementById('sumBalance').textContent = '$' + sumData.data.balance.toLocaleString();
+                }
+
+                // Transacciones
+                const res = await fetch(API_URL);
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('tableBody').innerHTML = data.data.map(t => `
+                        <tr>
+                            <td>${t.id}</td>
+                            <td><span class="badge ${t.tipoTransaccion}">${t.tipoTransaccion}</span></td>
+                            <td>${t.concepto}</td>
+                            <td>$${t.monto.toLocaleString()}</td>
+                            <td>${t.categoria}</td>
+                            <td>${t.fechaTransaccion}</td>
+                            <td>${t.referencia || '-'}</td>
+                            <td><span class="badge ${t.estado}">${t.estado}</span></td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function showAddForm() { document.getElementById('addForm').style.display = 'block'; }
+        function hideAddForm() { document.getElementById('addForm').style.display = 'none'; }
+
+        document.getElementById('transForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const trans = {
+                tipoTransaccion: document.getElementById('tipo').value,
+                concepto: document.getElementById('concepto').value,
+                monto: parseFloat(document.getElementById('monto').value),
+                categoria: document.getElementById('catTrans').value,
+                fechaTransaccion: document.getElementById('fechaTrans').value,
+                referencia: document.getElementById('referencia').value,
+                metodoPago: document.getElementById('metodoPago').value,
+                responsable: document.getElementById('responsable').value,
+                observaciones: ''
+            };
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(trans)
+                });
+                const data = await res.json();
+                if (data.success) { hideAddForm(); loadData(); }
+                else alert(data.error || 'Error');
+            } catch (e) { alert('Error de conexion'); }
+        });
+
+        function logout() {
+            localStorage.removeItem('user');
+            fetch('/vessel-tecnology-web/api/auth/logout');
+            window.location.href = 'index.html';
+        }
+
+        if (!localStorage.getItem('user')) window.location.href = 'login.html';
+        loadData();
+    </script>
+</body>
+</html>

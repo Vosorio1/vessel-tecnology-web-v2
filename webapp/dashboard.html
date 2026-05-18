@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Vessel Technology SAS</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <span class="icon">&#9875;</span>
+            <span>Vessel Technology SAS</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="dashboard.html" class="active">Dashboard</a></li>
+            <li><a href="inventario.html">Inventario</a></li>
+            <li><a href="contabilidad.html">Contabilidad</a></li>
+            <li><a href="operaciones.html">Operaciones</a></li>
+            <li><a href="#" onclick="logout()">Salir</a></li>
+        </ul>
+    </nav>
+
+    <div class="dashboard-container">
+        <h1>Panel Principal - Dashboard Consolidado</h1>
+        <p class="subtitle">Resumen integrado de todos los modulos</p>
+
+        <div class="stats-grid">
+            <div class="stat-card blue">
+                <h3>Productos Activos</h3>
+                <div class="stat-value" id="prodActivos">-</div>
+                <p>En inventario</p>
+            </div>
+            <div class="stat-card red">
+                <h3>Bajo Stock</h3>
+                <div class="stat-value" id="prodBajo">-</div>
+                <p>Requieren atencion</p>
+            </div>
+            <div class="stat-card green">
+                <h3>Total Ingresos</h3>
+                <div class="stat-value" id="totalIngresos">-</div>
+                <p>COP</p>
+            </div>
+            <div class="stat-card orange">
+                <h3>Total Egresos</h3>
+                <div class="stat-value" id="totalEgresos">-</div>
+                <p>COP</p>
+            </div>
+            <div class="stat-card purple">
+                <h3>Balance</h3>
+                <div class="stat-value" id="balance">-</div>
+                <p>COP</p>
+            </div>
+            <div class="stat-card teal">
+                <h3>Operaciones Activas</h3>
+                <div class="stat-value" id="opActivas">-</div>
+                <p>En proceso</p>
+            </div>
+        </div>
+
+        <div class="dashboard-sections">
+            <div class="section">
+                <h2>Inventario Reciente</h2>
+                <div id="inventarioPreview"></div>
+            </div>
+            <div class="section">
+                <h2>Operaciones Recientes</h2>
+                <div id="operacionesPreview"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadDashboard() {
+            try {
+                // Cargar resumen consolidado
+                const res = await fetch('/vessel-tecnology-web/api/dashboard');
+                const data = await res.json();
+
+                if (data.success) {
+                    const d = data.data;
+                    document.getElementById('prodActivos').textContent = d.inventario.totalProductos;
+                    document.getElementById('prodBajo').textContent = d.inventario.productosBajoStock;
+                    document.getElementById('totalIngresos').textContent = '$' + d.contabilidad.totalIngresos.toLocaleString();
+                    document.getElementById('totalEgresos').textContent = '$' + d.contabilidad.totalEgresos.toLocaleString();
+                    document.getElementById('balance').textContent = '$' + d.contabilidad.balance.toLocaleString();
+                    document.getElementById('opActivas').textContent = d.operaciones.activas;
+                }
+
+                // Cargar inventario
+                const invRes = await fetch('/vessel-tecnology-web/api/inventario');
+                const invData = await invRes.json();
+                if (invData.success) {
+                    let html = '<table><tr><th>Codigo</th><th>Nombre</th><th>Stock</th><th>Estado</th></tr>';
+                    invData.data.slice(0, 5).forEach(p => {
+                        html += `<tr><td>${p.codigoProducto}</td><td>${p.nombre}</td><td>${p.cantidadStock}</td><td>${p.estado}</td></tr>`;
+                    });
+                    html += '</table>';
+                    document.getElementById('inventarioPreview').innerHTML = html;
+                }
+
+                // Cargar operaciones
+                const opRes = await fetch('/vessel-tecnology-web/api/operaciones');
+                const opData = await opRes.json();
+                if (opData.success) {
+                    let html = '<table><tr><th>Codigo</th><th>Embarcacion</th><th>Estado</th><th>Prioridad</th></tr>';
+                    opData.data.slice(0, 5).forEach(o => {
+                        html += `<tr><td>${o.codigoOperacion}</td><td>${o.nombreEmbarcacion}</td><td>${o.estado}</td><td>${o.prioridad}</td></tr>`;
+                    });
+                    html += '</table>';
+                    document.getElementById('operacionesPreview').innerHTML = html;
+                }
+            } catch (e) {
+                console.error('Error cargando dashboard:', e);
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            fetch('/vessel-tecnology-web/api/auth/logout');
+            window.location.href = 'index.html';
+        }
+
+        // Verificar sesion
+        const user = localStorage.getItem('user');
+        if (!user) window.location.href = 'login.html';
+
+        loadDashboard();
+    </script>
+</body>
+</html>
